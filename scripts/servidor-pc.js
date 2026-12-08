@@ -29,7 +29,8 @@ const { unirTodo } = require(path.join(WWW, 'sync.js'));
 const DATOS = path.join(process.env.LOCALAPPDATA || __dirname, 'PokePrecio');
 const ARCHIVO = path.join(DATOS, 'coleccion-pc.json'), CONF = path.join(DATOS, 'sync.json');
 fs.mkdirSync(DATOS, { recursive: true });
-const leerJSON = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return def; } };
+const huella = (txt) => require('crypto').createHash('sha1').update(txt).digest('hex').slice(0, 16);
+const leerJSON =(f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return def; } };
 if (!fs.existsSync(CONF)) fs.writeFileSync(CONF, JSON.stringify({ codigo: String(require('crypto').randomInt(100000, 1000000)) }));
 const CODIGO = leerJSON(CONF, {}).codigo;
 const ipLocal = () => {
@@ -50,12 +51,14 @@ function api(req, res) {
   req.on('data', (d) => { cuerpo += d; if (cuerpo.length > 20e6) req.destroy(); });
   req.on('end', () => {
     let entrante;
-    try { entrante = JSON.parse(cuerpo); if (!Array.isArray(entrante.coleccion)) throw 0; } catch { return json(res, 400, { error: 'datos inválidos' }); }
-    const antes = leerJSON(ARCHIVO, { coleccion: [], borradas: {} });
-    const u = unirTodo(antes, entrante); // las apps viejas solo mandan la colección
-    json(res, 200, u);
-    if (JSON.stringify(u) === JSON.stringify(antes)) return; // sin cambios: ni escribir el disco ni llenar el registro cada 20 s
-    fs.writeFileSync(`${ARCHIVO}.tmp`, JSON.stringify(u)); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
+    try { entrante = JSON.parse(cuerpo); if (!Array.isArray(entrante.coleccion) && typeof entrante.ver !== 'string') throw 0; } catch { return json(res, 400, { error: 'datos inválidos' }); }
+    const antes = leerJSON(ARCHIVO, { coleccion: [], borradas: {} }), txtAntes = JSON.stringify(antes), ver = huella(txtAntes);
+    // pedido ligero: el celular no cambió nada y solo pregunta si aquí cambió algo
+    if (!Array.isArray(entrante.coleccion)) return json(res, 200, entrante.ver === ver ? { igual: true, _ver: ver } : { ...antes, _ver: ver });
+    const u = unirTodo(antes, entrante), txt = JSON.stringify(u); // las apps viejas solo mandan la colección
+    json(res, 200, { ...u, _ver: huella(txt) });
+    if (txt === txtAntes) return; // sin cambios: ni escribir el disco ni llenar el registro cada 20 s
+    fs.writeFileSync(`${ARCHIVO}.tmp`, txt); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
     console.log(`${new Date().toLocaleTimeString()} ${esLocal(req) ? 'PC' : req.socket.remoteAddress.replace('::ffff:', '')}: trae ${entrante.coleccion.length}, quedan ${u.coleccion.length}`);
   });
 }

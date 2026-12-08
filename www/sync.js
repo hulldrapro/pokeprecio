@@ -45,6 +45,8 @@ else (() => {
   const base = () => (enPC ? '' : (leer('syncDir', '') ? `http://${limpiar(leer('syncDir', ''))}` : null));
   const local = () => { const d = {}; for (const l of Object.keys(LISTAS_SYNC)) { d[l] = leer(l, []); d[lapidasDe(l)] = leer(lapidasDe(l), {}); } return d; };
   let enCurso = false, otraVez = false, tGuardar, ultimaBusqueda = 0;
+  // sin cambios aquí desde la última vez → solo se pregunta al PC si cambió algo allá (unos bytes en vez de ~500 KB)
+  let sucio = true, ultimaVer = null;
 
   // puntico en la barra de arriba: verde = sincronizado, rojo = sin conexión con el PC
   const punto = document.createElement('span'); punto.id = 'sync-punto'; punto.setAttribute('role', 'status');
@@ -85,15 +87,19 @@ else (() => {
     if (enCurso) { otraVez = true; return; } // un cambio que llega durante otra sincronización no se pierde
     enCurso = true;
     const info = $('#aj-sync-info');
+    const ligero = !sucio && ultimaVer != null;
+    sucio = false; // lo que se cambie mientras viaja vuelve a marcarlo (programarSync)
     try {
       const r = await fetch(`${b}/api/sync`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Codigo': leer('syncCodigo', '') },
-        body: JSON.stringify(local()),
+        body: JSON.stringify(ligero ? { ver: ultimaVer } : local()),
         signal: AbortSignal.timeout(15000), // una conexión colgada no puede bloquear las siguientes
       });
       if (r.status === 403) throw Object.assign(new Error('código incorrecto'), { codigo: true });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const remoto = await r.json();
+      ultimaVer = remoto._ver ?? null;
+      if (remoto.igual) { guardar('syncFecha', Date.now()); marcar(true); if (info) info.textContent = `✓ Sincronizado: ${new Date().toLocaleTimeString(LOCALE())} · ${leer('coleccion', []).length} carta(s)`; return; }
       // se une otra vez con lo local por si agregaste algo mientras viajaba la respuesta
       const antes = local(), u = unirTodo(antes, remoto), cambiadas = new Set();
       for (const l of Object.keys(LISTAS_SYNC)) {
@@ -104,6 +110,7 @@ else (() => {
       guardar('syncFecha', Date.now()); marcar(true);
       if (info) info.textContent = `✓ Sincronizado: ${new Date().toLocaleTimeString(LOCALE())} · ${u.coleccion.length} carta(s)`;
     } catch (e) {
+      sucio = true; // al volver la conexión se manda todo
       marcar(false);
       const nueva = !e.codigo && await buscarPC();
       if (nueva && nueva !== limpiar(leer('syncDir', ''))) {
@@ -119,7 +126,7 @@ else (() => {
     }
   }
   window.sincronizar = sincronizar;
-  window.programarSync = () => { clearTimeout(tGuardar); tGuardar = setTimeout(sincronizar, 1500); };
+  window.programarSync = () => { sucio = true; clearTimeout(tGuardar); tGuardar = setTimeout(sincronizar, 1500); };
 
   // al abrir, cada 20 s con la app a la vista y al volver a ella
   setTimeout(sincronizar, 1500);
@@ -137,7 +144,7 @@ else (() => {
     dir.value = leer('syncDir', ''); cod.value = leer('syncCodigo', '');
     $('#btn-sync').addEventListener('click', () => {
       guardar('syncDir', dir.value.trim()); guardar('syncCodigo', cod.value.trim());
-      ultimaBusqueda = 0; sincronizar(true);
+      ultimaBusqueda = 0; sucio = true; sincronizar(true);
     });
   }
 })();

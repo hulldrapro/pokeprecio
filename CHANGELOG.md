@@ -3,6 +3,8 @@
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.10.1 — 2026-12-07 · 🔋 Sincronización que gasta menos
+- Si no cambiaste nada en el celular, cada 20 s solo le pregunta al PC si hay algo nuevo (unos bytes) en vez de mandar toda la colección (~500 KB). Gasta menos batería y menos WiFi.
 ## v2.10.0 — 2026-12-07 · 🔄 Sincronización mejorada
 - Ahora también se sincronizan los deseos y los mazos, no solo la colección.
 - Si el router le cambia la dirección al PC, el celular lo busca solo en la WiFi y guarda la nueva.
