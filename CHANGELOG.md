@@ -3,6 +3,9 @@
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.8.2 — 2026-12-07 · 🔧 Actualización de precios
+- Si una carta está guardada como reverse holo (u otra variante) y hoy esa variante no tiene precio, ya no se le pone el precio de la versión normal ni se le cambia la variante. Se queda con el último precio bueno.
+- Sin internet, "Actualizar precios" avisa enseguida en vez de quedarse un rato reintentando carta por carta.
 ## v2.8.1 — 2026-12-07 · ⚡ Más fluida en el celular
 - El fondo de aurora queda quieto y sin desenfoque, y se quitan las chispas animadas. Movidos debajo de las barras de vidrio, obligaban al celular a recalcular el desenfoque en cada cuadro.
 - En la colección solo entran animadas las primeras 8 cartas, y las que están fuera de pantalla no se dibujan hasta que llegas a ellas.

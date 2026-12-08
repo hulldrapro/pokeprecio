@@ -261,6 +261,10 @@ function precioUSD(carta, tasas, variante, lang) {
   return { usd: null, variante: null, fuente: null };
 }
 
+// la variante que eligió el usuario (p. ej. reverse holo) no se pisa con el precio de otra solo porque hoy no tenga precio
+const otraVariante = (fija, nueva) => !!fija && fija !== 'cardmarket' && nueva !== fija && leer('fuentePrecio', 'tcgplayer') !== 'cardmarket';
+console.assert(otraVariante('reverse-holofoil', 'normal') && !otraVariante('normal', 'normal') && !otraVariante(null, 'normal') && !otraVariante('cardmarket', 'holofoil'), 'otraVariante');
+
 /* ================= rareza ================= */
 const RAREZA = [
   ['Común', 1], ['Un Diamante', 1], ['Uncommon', 2], ['Dos Diamantes', 2], ['Rara', 3], ['Tres Diamantes', 3], ['Promo', 3],
@@ -768,7 +772,7 @@ function pintarCarta(carta, tasas, destino, item = null, entrada = null) {
     cerrarModal(); pintarColeccion();
   });
   // al abrir una carta guardada, su precio guardado también queda al día
-  if (item && p.usd != null) actualizarItem(item.uid, (it) => { if (Math.abs((it.usd ?? 0) - p.usd) > 1e-9) { it.usd = p.usd; it.historial = (it.historial || []).concat({ t: Date.now(), usd: p.usd }).slice(-200); } it.rarity = carta.rarity || it.rarity; it.types = carta.types || it.types; it.category = carta.category || it.category; });
+  if (item && p.usd != null && !otraVariante(item.variante, p.variante)) actualizarItem(item.uid, (it) => { if (Math.abs((it.usd ?? 0) - p.usd) > 1e-9) { it.usd = p.usd; it.historial = (it.historial || []).concat({ t: Date.now(), usd: p.usd }).slice(-200); } it.rarity = carta.rarity || it.rarity; it.types = carta.types || it.types; it.category = carta.category || it.category; });
 }
 
 /* ================= colección ================= */
@@ -964,6 +968,7 @@ async function actualizarPrecios(manual = false) {
           ok++;
         } catch { /* se deja el precio anterior */ }
       }));
+      if (!ok) break; // la primera tanda falló entera: sin conexión, no esperar los reintentos de toda la colección
     }
     // se mezcla por uid: la colección pudo cambiar mientras se actualizaba
     const ahora = Date.now();
@@ -971,7 +976,7 @@ async function actualizarPrecios(manual = false) {
       const n = nuevos.get(c.uid); if (!n) return c;
       if (n.rarity) c.rarity = n.rarity; if (n.setId) c.setId = n.setId;
       if (n.types) c.types = n.types; if (n.category) c.category = n.category;
-      if (n.usd == null) return c;
+      if (n.usd == null || otraVariante(c.variante, n.variante)) return c;
       c.usd = n.usd; c.variante = n.variante; if (c.usdInicial == null) c.usdInicial = n.usd;
       c.historial = (c.historial || []).concat({ t: ahora, usd: n.usd }).slice(-200);
       return c;
