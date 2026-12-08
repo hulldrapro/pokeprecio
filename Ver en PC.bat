@@ -13,7 +13,8 @@ if not exist "%LOCALAPPDATA%\PokePrecio\node_modules\tesseract.js" (
 )
 
 rem servidor local (minimizado): ahi salen la direccion y el codigo para el celular
-start "CardCalc servidor" /min cmd /k node "%~dp0scripts\servidor-pc.js"
+rem si ya esta abierto (otra vez desde el carrusel) no se arranca otro
+curl -s -o nul http://127.0.0.1:8765/ || start "CardCalc servidor" /min cmd /k node "%~dp0scripts\servidor-pc.js"
 
 rem esperar a que el servidor responda (max ~15 s) antes de abrir la ventana
 set /a N=0
