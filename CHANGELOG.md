@@ -3,6 +3,11 @@
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.10.0 — 2026-12-07 · 🔄 Sincronización mejorada
+- Ahora también se sincronizan los deseos y los mazos, no solo la colección.
+- Si el router le cambia la dirección al PC, el celular lo busca solo en la WiFi y guarda la nueva.
+- Un puntico junto al logo dice si estás conectado al PC: verde = sincronizado, rojo = sin conexión.
+- En el PC, el servidor arranca solo y escondido al prender el computador (tarea CardCalc_Servidor) y se reinicia si se cae. Ya no hace falta abrir CardCalc en el PC para que el celular sincronice.
 ## v2.9.1 — 2026-12-07 · 🔍 Revisión completa
 - Las pestañas de abajo a veces no respondían al tocarlas. El aviso emergente, aunque estaba escondido, quedaba invisible encima de ellas y se robaba los toques.
 - Sincronización: una conexión colgada ya no bloquea las siguientes (se abandona a los 15 s), y una carta que guardas justo mientras se sincroniza ya no se pierde.

@@ -35,7 +35,7 @@
     'NM · Nueva': 'NM · Near Mint', 'LP · Casi nueva': 'LP · Lightly Played', 'MP · Jugada': 'MP · Moderately Played', 'HP · Muy jugada': 'HP · Heavily Played', 'DMG · Dañada': 'DMG · Damaged',
     '📁 Favoritas': '📁 Favorites', '📁 Para jugar': '📁 To play', '📁 Para vender': '📁 For sale', '📁 Todas las carpetas': '📁 All folders',
     // ---------- colección ----------
-    '🔄 Sincronizar con el PC': '🔄 Sync with your PC', '🔄 Conectar y sincronizar': '🔄 Connect and sync', 'código': 'code', 'Dirección': 'Address', '· código': '· code',
+    '🔄 Sincronizar con el PC': '🔄 Sync with your PC', 'Sincronizado con el PC': 'Synced with your PC', 'Sin conexión con el PC': 'Not connected to your PC', '🔄 Conectar y sincronizar': '🔄 Connect and sync', 'código': 'code', 'Dirección': 'Address', '· código': '· code',
     'Anota cartas en el PC y aparecen aquí (y al revés) cuando estás en la misma WiFi. En el PC abre "Ver en PC.bat": ahí salen la dirección y el código.': 'Add cards on your PC and they show up here (and the other way around) when you’re on the same WiFi. On the PC open "Ver en PC.bat": it shows the address and the code.',
     'Este PC es el centro. En el celular, en Ajustes → Sincronizar, escribe:': 'This PC is the hub. On your phone, in Settings → Sync, enter:',
     'Calc': 'Calc', '↻ Actualizar precios': '↻ Update prices', 'Actualizando…': 'Updating…', '📤 Compartir colección': '📤 Share collection', '🔁 Mis repetidas': '🔁 My duplicates',

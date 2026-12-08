@@ -25,7 +25,7 @@ function resolver(url) {
 }
 
 /* ---------- sincronización con el celular (www/sync.js) ---------- */
-const { unirColecciones } = require(path.join(WWW, 'sync.js'));
+const { unirTodo } = require(path.join(WWW, 'sync.js'));
 const DATOS = path.join(process.env.LOCALAPPDATA || __dirname, 'PokePrecio');
 const ARCHIVO = path.join(DATOS, 'coleccion-pc.json'), CONF = path.join(DATOS, 'sync.json');
 fs.mkdirSync(DATOS, { recursive: true });
@@ -42,6 +42,7 @@ const json = (res, code, d) => { res.writeHead(code, { ...CORS, 'Content-Type': 
 
 function api(req, res) {
   if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
+  if (req.url === '/api/hola') return json(res, 200, { app: 'CardCalc' }); // para que el celular encuentre el PC si cambió de dirección (no da datos)
   if (req.url === '/api/info') return esLocal(req) ? json(res, 200, { direccion: `${ipLocal()}:${PUERTO}`, codigo: CODIGO }) : json(res, 403, {});
   if (req.url !== '/api/sync' || req.method !== 'POST') return json(res, 404, {});
   if (!esLocal(req) && req.headers['x-codigo'] !== CODIGO) return json(res, 403, { error: 'código incorrecto' });
@@ -50,9 +51,11 @@ function api(req, res) {
   req.on('end', () => {
     let entrante;
     try { entrante = JSON.parse(cuerpo); if (!Array.isArray(entrante.coleccion)) throw 0; } catch { return json(res, 400, { error: 'datos inválidos' }); }
-    const u = unirColecciones(leerJSON(ARCHIVO, { coleccion: [], borradas: {} }), entrante);
-    fs.writeFileSync(`${ARCHIVO}.tmp`, JSON.stringify(u)); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
+    const antes = leerJSON(ARCHIVO, { coleccion: [], borradas: {} });
+    const u = unirTodo(antes, entrante); // las apps viejas solo mandan la colección
     json(res, 200, u);
+    if (JSON.stringify(u) === JSON.stringify(antes)) return; // sin cambios: ni escribir el disco ni llenar el registro cada 20 s
+    fs.writeFileSync(`${ARCHIVO}.tmp`, JSON.stringify(u)); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
     console.log(`${new Date().toLocaleTimeString()} ${esLocal(req) ? 'PC' : req.socket.remoteAddress.replace('::ffff:', '')}: trae ${entrante.coleccion.length}, quedan ${u.coleccion.length}`);
   });
 }

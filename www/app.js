@@ -23,18 +23,19 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 /* ================= almacenamiento ================= */
 function leer(clave, def) { try { const v = localStorage.getItem(clave); return v ? JSON.parse(v) : def; } catch { return def; } }
 function guardar(clave, v, marcar = true) {
-  if (clave === 'coleccion' && marcar) marcarCambios(v);
+  const sincronizable = typeof LISTAS_SYNC !== 'undefined' && LISTAS_SYNC[clave] && Array.isArray(v);
+  if (sincronizable && marcar) marcarCambios(clave, v);
   try { localStorage.setItem(clave, JSON.stringify(v)); } catch { /* sin espacio */ }
   if (CLAVES_NATIVAS.includes(clave)) espejoNativo(v, clave);
   if (clave === 'coleccion' && typeof programarWidget === 'function') programarWidget(); // el widget siempre al día
-  if (clave === 'coleccion' && marcar && typeof programarSync === 'function') programarSync(); // mandar el cambio al PC
+  if (sincronizable && marcar && typeof programarSync === 'function') programarSync(); // mandar el cambio al PC
 }
-// para sincronizar (sync.js): sella con _m las cartas que cambiaron y anota las quitadas en "borradas"
-function marcarCambios(nueva) {
-  const ahora = Date.now(), sin = ({ _m, ...r }) => JSON.stringify(r);
-  const vieja = new Map(leer('coleccion', []).map((c) => [c.uid, c]));
-  for (const c of nueva) { const o = vieja.get(c.uid); if (!o || sin(o) !== sin(c)) c._m = ahora; vieja.delete(c.uid); }
-  if (vieja.size) { const b = leer('borradas', {}); for (const u of vieja.keys()) b[u] = ahora; guardar('borradas', b); }
+// para sincronizar (sync.js): sella con _m lo que cambió y anota lo quitado en sus lápidas
+function marcarCambios(lista, nueva) {
+  const k = LISTAS_SYNC[lista], ahora = Date.now(), sin = ({ _m, ...r }) => JSON.stringify(r);
+  const vieja = new Map(leer(lista, []).map((c) => [c[k], c]));
+  for (const c of nueva) { if (!c) continue; const o = vieja.get(c[k]); if (!o || sin(o) !== sin(c)) c._m = ahora; vieja.delete(c[k]); }
+  if (vieja.size) { const b = leer(lapidasDe(lista), {}); for (const u of vieja.keys()) b[u] = ahora; guardar(lapidasDe(lista), b); }
 }
 const CLAVES_NATIVAS = ['coleccion', 'deseos', 'cambio', 'mazos', 'alertas', 'widget']; // las dos últimas las lee Android (alertas en segundo plano y widget)
 

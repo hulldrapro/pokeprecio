@@ -109,6 +109,10 @@ h2, .titulo-vista { font-family: var(--display); font-weight: 900; letter-spacin
 }
 .marca { font-family: var(--display); font-weight: 900; font-size: 1.55rem; text-transform: uppercase; letter-spacing: .01em; gap: 11px; }
 .marca b { color: var(--acento); text-shadow: 0 0 22px var(--acento-glow); }
+#sync-punto { width: 9px; height: 9px; border-radius: 50%; margin-left: -4px; align-self: flex-start; margin-top: 6px; }
+#sync-punto.ok { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+#sync-punto.error { background: var(--rojo); }
+#sync-punto[hidden] { display: none; }
 .logo { width: 38px; height: 38px; border-radius: 12px; box-shadow: 0 6px 20px rgba(82, 48, 236, .55), 0 0 0 1px var(--borde-2); }
 .dolar { font-family: var(--cond); font-weight: 700; letter-spacing: .03em; }
 .btn-ajustes { border-radius: 999px; background: var(--panel-2); border-color: var(--borde); transition: transform .18s var(--ease), background .18s; }
