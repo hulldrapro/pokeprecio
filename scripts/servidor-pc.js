@@ -62,4 +62,4 @@ http.createServer((req, res) => {
   if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('no existe'); }
   res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   fs.createReadStream(f).pipe(res);
-}).listen(PUERTO, '0.0.0.0', () => console.log(`Celular (misma WiFi): dirección ${ipLocal()}:${PUERTO} · código ${CODIGO}\nPokéPrecio en http://localhost:${PUERTO}  (Ctrl+C para cerrar)`));
+}).listen(PUERTO, '0.0.0.0', () => console.log(`Celular (misma WiFi): direccion ${ipLocal()}:${PUERTO} - codigo ${CODIGO}\nPokéPrecio en http://localhost:${PUERTO}  (Ctrl+C para cerrar)`));

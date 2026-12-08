@@ -1,6 +1,6 @@
 @echo off
-chcp 65001 >nul
-title PokéPrecio en el PC
+rem CRLF y solo ASCII: con saltos LF y "chcp 65001" cmd se comia letras y el servidor nunca arrancaba
+title CardCalc en el PC
 cd /d "%~dp0"
 
 rem tesseract (lector OCR) se instala FUERA de OneDrive, una sola vez
@@ -12,18 +12,30 @@ if not exist "%LOCALAPPDATA%\PokePrecio\node_modules\tesseract.js" (
   popd
 )
 
-rem servidor local en segundo plano
-start "PokéPrecio servidor" /min node "%~dp0scripts\servidor-pc.js"
-timeout /t 2 /nobreak >nul
+rem servidor local (minimizado): ahi salen la direccion y el codigo para el celular
+start "CardCalc servidor" /min cmd /k node "%~dp0scripts\servidor-pc.js"
 
-rem ventana tamaño celular (Edge en modo app)
+rem esperar a que el servidor responda (max ~15 s) antes de abrir la ventana
+set /a N=0
+:esperar
+curl -s -o nul http://127.0.0.1:8765/ && goto listo
+set /a N+=1
+if %N% geq 15 (
+  echo El servidor no arranco. Mira la ventana "CardCalc servidor" para ver el error.
+  pause
+  exit /b 1
+)
+timeout /t 1 /nobreak >nul
+goto esperar
+:listo
+
+rem ventana tamano celular (Edge en modo app)
 set EDGE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe
 if exist "%EDGE%" (
   start "" "%EDGE%" --app=http://localhost:8765 --window-size=430,920 --user-data-dir="%LOCALAPPDATA%\PokePrecio\edge"
 ) else (
   start "" http://localhost:8765
 )
-echo.
-echo PokéPrecio abierto en http://localhost:8765
-echo Cierra la ventana minimizada "PokéPrecio servidor" para apagarlo.
+echo CardCalc abierto en http://localhost:8765
+echo Cierra la ventana minimizada "CardCalc servidor" para apagarlo.
 timeout /t 4 >nul
