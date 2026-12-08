@@ -966,12 +966,14 @@ async function actualizarPrecios(manual = false) {
   try {
     const col = leer('coleccion', []); const tasas = await getTasas(true);
     pintarDolar(tasas);
-    let ok = 0; const nuevos = new Map();
+    let ok = 0; const nuevos = new Map(), pedidos = new Map();
+    // las copias repetidas de una carta piden la API una sola vez (menos espera y menos bloqueos por exceso de pedidos)
+    const pedir = (url) => { if (!pedidos.has(url)) pedidos.set(url, getJSON(url)); return pedidos.get(url); };
     for (let i = 0; i < col.length; i += 6) {
       await Promise.all(col.slice(i, i + 6).map(async (c) => {
         try {
           // energías básicas: el precio solo existe en la versión en inglés
-          const carta = await getJSON(`${apiDe(typeof esEnergiaSVE === 'function' && esEnergiaSVE(c.id) ? 'en' : (c.idioma || 'es'))}/cards/${encodeURIComponent(c.id)}`);
+          const carta = await pedir(`${apiDe(typeof esEnergiaSVE === 'function' && esEnergiaSVE(c.id) ? 'en' : (c.idioma || 'es'))}/cards/${encodeURIComponent(c.id)}`);
           const p = precioUSD(carta, tasas, c.variante, c.idioma);
           nuevos.set(c.uid, { usd: p.usd, variante: p.variante, rarity: carta.rarity, setId: carta.set?.id, types: carta.types, category: carta.category });
           ok++;

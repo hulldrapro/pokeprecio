@@ -265,8 +265,8 @@ body.con-resultados .visor { max-height: 40vh; }
 .acciones-deseo button { width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--borde); background: var(--panel-2); font-size: .85rem; }
 
 /* ---------- aviso flotante ---------- */
-.aviso { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; background: var(--panel-2); border: 1px solid var(--verde); color: var(--texto); padding: 14px 16px; border-radius: 14px; box-shadow: var(--sombra); transform: translateY(150%); opacity: 0; transition: transform .3s, opacity .3s; cursor: pointer; }
-.aviso.ver { transform: none; opacity: 1; }
+.aviso { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; background: var(--panel-2); border: 1px solid var(--verde); color: var(--texto); padding: 14px 16px; border-radius: 14px; box-shadow: var(--sombra); transform: translateY(150%); opacity: 0; transition: transform .3s, opacity .3s; cursor: pointer; pointer-events: none; }
+.aviso.ver { transform: none; opacity: 1; pointer-events: auto; } /* escondido quedaba invisible sobre las pestañas y se robaba los toques */
 .tab { font-size: .7rem; }
 
 /* ---------- visor: AUTO + linterna ---------- */

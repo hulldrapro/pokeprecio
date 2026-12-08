@@ -25,16 +25,18 @@ else (() => {
   // en el PC la app viene del mismo servidor; en el celular se usa la dirección escrita en Ajustes
   const enPC = !nativo && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const base = () => (enPC ? '' : (leer('syncDir', '') ? `http://${leer('syncDir', '').replace(/^https?:\/\//, '').replace(/\/+$/, '')}` : null));
-  let enCurso = false, tGuardar;
+  let enCurso = false, otraVez = false, tGuardar;
 
   async function sincronizar(manual = false) {
-    const b = base(); if (b == null || enCurso) return;
+    const b = base(); if (b == null) return;
+    if (enCurso) { otraVez = true; return; } // un cambio que llega durante otra sincronización no se pierde
     enCurso = true;
     const info = $('#aj-sync-info');
     try {
       const r = await fetch(`${b}/api/sync`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Codigo': leer('syncCodigo', '') },
         body: JSON.stringify({ coleccion: leer('coleccion', []), borradas: leer('borradas', {}) }),
+        signal: AbortSignal.timeout(15000), // una conexión colgada no puede bloquear las siguientes
       });
       if (r.status === 403) throw new Error('código incorrecto');
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -52,7 +54,10 @@ else (() => {
     } catch (e) {
       if (info) info.textContent = `✗ No se pudo conectar con el PC (${e.message}). ¿Mismo WiFi y servidor abierto?`;
       if (manual) alert(`No se pudo sincronizar: ${e.message}`);
-    } finally { enCurso = false; }
+    } finally {
+      enCurso = false;
+      if (otraVez) { otraVez = false; setTimeout(sincronizar, 300); }
+    }
   }
   window.sincronizar = sincronizar;
   window.programarSync = () => { clearTimeout(tGuardar); tGuardar = setTimeout(sincronizar, 1500); };

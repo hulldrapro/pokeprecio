@@ -3,6 +3,10 @@
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.9.1 — 2026-12-07 · 🔍 Revisión completa
+- Las pestañas de abajo a veces no respondían al tocarlas. El aviso emergente, aunque estaba escondido, quedaba invisible encima de ellas y se robaba los toques.
+- Sincronización: una conexión colgada ya no bloquea las siguientes (se abandona a los 15 s), y una carta que guardas justo mientras se sincroniza ya no se pierde.
+- Actualizar precios pide cada carta repetida una sola vez: es más rápido y la API bloquea menos pedidos.
 ## v2.9.0 — 2026-12-07 · 🔄 Sincronizar con el PC
 - Ahora puedes anotar cartas en el PC ("Ver en PC.bat") y te aparecen en el celular, y al revés. Funciona con los dos en la misma WiFi y el PC prendido, sin cuentas ni nube.
 - En el celular: Ajustes → Sincronizar con el PC, escribes la dirección y el código que muestra el PC (en sus Ajustes) y listo. Después se sincroniza solo al abrir la app, cada 20 s y cada vez que guardas.

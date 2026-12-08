@@ -53,6 +53,7 @@ function api(req, res) {
     const u = unirColecciones(leerJSON(ARCHIVO, { coleccion: [], borradas: {} }), entrante);
     fs.writeFileSync(`${ARCHIVO}.tmp`, JSON.stringify(u)); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
     json(res, 200, u);
+    console.log(`${new Date().toLocaleTimeString()} ${esLocal(req) ? 'PC' : req.socket.remoteAddress.replace('::ffff:', '')}: trae ${entrante.coleccion.length}, quedan ${u.coleccion.length}`);
   });
 }
 
