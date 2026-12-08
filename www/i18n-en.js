@@ -35,6 +35,9 @@
     'NM · Nueva': 'NM · Near Mint', 'LP · Casi nueva': 'LP · Lightly Played', 'MP · Jugada': 'MP · Moderately Played', 'HP · Muy jugada': 'HP · Heavily Played', 'DMG · Dañada': 'DMG · Damaged',
     '📁 Favoritas': '📁 Favorites', '📁 Para jugar': '📁 To play', '📁 Para vender': '📁 For sale', '📁 Todas las carpetas': '📁 All folders',
     // ---------- colección ----------
+    '🔄 Sincronizar con el PC': '🔄 Sync with your PC', '🔄 Conectar y sincronizar': '🔄 Connect and sync', 'código': 'code', 'Dirección': 'Address', '· código': '· code',
+    'Anota cartas en el PC y aparecen aquí (y al revés) cuando estás en la misma WiFi. En el PC abre "Ver en PC.bat": ahí salen la dirección y el código.': 'Add cards on your PC and they show up here (and the other way around) when you’re on the same WiFi. On the PC open "Ver en PC.bat": it shows the address and the code.',
+    'Este PC es el centro. En el celular, en Ajustes → Sincronizar, escribe:': 'This PC is the hub. On your phone, in Settings → Sync, enter:',
     'Calc': 'Calc', '↻ Actualizar precios': '↻ Update prices', 'Actualizando…': 'Updating…', '📤 Compartir colección': '📤 Share collection', '🔁 Mis repetidas': '🔁 My duplicates',
     '🃏 Cartas': '🃏 Cards', '📚 Sets': '📚 Sets', '📊 Stats': '📊 Stats', '💸 Venta': '💸 Sell', 'Buscar en mi colección': 'Search my collection',
     '💰 Más caras': '💰 Most valuable', '✨ Más raras': '✨ Rarest', '🕒 Recientes': '🕒 Recent', '📈 Más subieron': '📈 Biggest gains', '📉 Más bajaron': '📉 Biggest drops', '🔤 Nombre': '🔤 Name',
@@ -260,6 +263,9 @@
     [/^Consejo: primero usa «Exportar» para guardar una copia\.$/, 'Tip: first use “Export” to save a copy.'],
     [/^Copia guardada en Documentos\/(.+) \((\d+) cartas\)\.$/, 'Backup saved to Documents/$1 ($2 cards).'],
     [/^No se pudo guardar en Documentos \((.*)\)\. Se intentará descargar\.$/, 'Couldn’t save to Documents ($1). Trying to download instead.'],
+    [/^✓ Sincronizado: (.+) · (\d+) carta\(s\)$/, '✓ Synced: $1 · $2 card(s)'],
+    [/^✗ No se pudo conectar con el PC \((.*)\)\. ¿Mismo WiFi y servidor abierto\?$/, '✗ Couldn’t reach the PC ($1). Same WiFi and server open?'],
+    [/^No se pudo sincronizar: (.*)$/, 'Couldn’t sync: $1'],
     [/^Importadas (\d+) cartas \((\d+) ya estaban\)\.$/, 'Imported $1 cards ($2 were already there).'], [/^No se pudo importar: (.*)$/, 'Couldn’t import: $1'],
     // compartir
     [/^📤 Doy \((.+)\):$/, '📤 I give ($1):'], [/^📥 Recibo \((.+)\):$/, '📥 I get ($1):'], [/^Diferencia: (.+)$/, 'Difference: $1'],

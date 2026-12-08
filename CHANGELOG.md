@@ -3,6 +3,11 @@
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.9.0 — 2026-12-07 · 🔄 Sincronizar con el PC
+- Ahora puedes anotar cartas en el PC ("Ver en PC.bat") y te aparecen en el celular, y al revés. Funciona con los dos en la misma WiFi y el PC prendido, sin cuentas ni nube.
+- En el celular: Ajustes → Sincronizar con el PC, escribes la dirección y el código que muestra el PC (en sus Ajustes) y listo. Después se sincroniza solo al abrir la app, cada 20 s y cada vez que guardas.
+- Si una carta se cambia en los dos lados, queda el cambio más reciente. Una carta borrada no vuelve a aparecer.
+- En el PC, la colección queda en %LOCALAPPDATA%\PokePrecio\coleccion-pc.json.
 ## v2.8.2 — 2026-12-07 · 🔧 Actualización de precios
 - Si una carta está guardada como reverse holo (u otra variante) y hoy esa variante no tiene precio, ya no se le pone el precio de la versión normal ni se le cambia la variante. Se queda con el último precio bueno.
 - Sin internet, "Actualizar precios" avisa enseguida en vez de quedarse un rato reintentando carta por carta.

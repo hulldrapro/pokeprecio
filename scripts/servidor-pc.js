@@ -24,9 +24,42 @@ function resolver(url) {
   return f.startsWith(WWW) ? f : null;
 }
 
+/* ---------- sincronización con el celular (www/sync.js) ---------- */
+const { unirColecciones } = require(path.join(WWW, 'sync.js'));
+const DATOS = path.join(process.env.LOCALAPPDATA || __dirname, 'PokePrecio');
+const ARCHIVO = path.join(DATOS, 'coleccion-pc.json'), CONF = path.join(DATOS, 'sync.json');
+fs.mkdirSync(DATOS, { recursive: true });
+const leerJSON = (f, def) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return def; } };
+if (!fs.existsSync(CONF)) fs.writeFileSync(CONF, JSON.stringify({ codigo: String(require('crypto').randomInt(100000, 1000000)) }));
+const CODIGO = leerJSON(CONF, {}).codigo;
+const ipLocal = () => {
+  const ips = Object.values(require('os').networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
+  return ips.find((a) => a.startsWith('192.168.')) || ips[0] || '127.0.0.1'; // 192.168.* = WiFi de la casa, no adaptadores virtuales
+};
+const esLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, X-Codigo', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS' };
+const json = (res, code, d) => { res.writeHead(code, { ...CORS, 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
+
+function api(req, res) {
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
+  if (req.url === '/api/info') return esLocal(req) ? json(res, 200, { direccion: `${ipLocal()}:${PUERTO}`, codigo: CODIGO }) : json(res, 403, {});
+  if (req.url !== '/api/sync' || req.method !== 'POST') return json(res, 404, {});
+  if (!esLocal(req) && req.headers['x-codigo'] !== CODIGO) return json(res, 403, { error: 'código incorrecto' });
+  let cuerpo = '';
+  req.on('data', (d) => { cuerpo += d; if (cuerpo.length > 20e6) req.destroy(); });
+  req.on('end', () => {
+    let entrante;
+    try { entrante = JSON.parse(cuerpo); if (!Array.isArray(entrante.coleccion)) throw 0; } catch { return json(res, 400, { error: 'datos inválidos' }); }
+    const u = unirColecciones(leerJSON(ARCHIVO, { coleccion: [], borradas: {} }), entrante);
+    fs.writeFileSync(`${ARCHIVO}.tmp`, JSON.stringify(u)); fs.renameSync(`${ARCHIVO}.tmp`, ARCHIVO); // atómico: un corte no deja el archivo a medias
+    json(res, 200, u);
+  });
+}
+
 http.createServer((req, res) => {
+  if (req.url.startsWith('/api/')) return api(req, res);
   const f = resolver(req.url);
   if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('no existe'); }
   res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   fs.createReadStream(f).pipe(res);
-}).listen(PUERTO, '127.0.0.1', () => console.log(`PokéPrecio en http://localhost:${PUERTO}  (Ctrl+C para cerrar)`));
+}).listen(PUERTO, '0.0.0.0', () => console.log(`Celular (misma WiFi): dirección ${ipLocal()}:${PUERTO} · código ${CODIGO}\nPokéPrecio en http://localhost:${PUERTO}  (Ctrl+C para cerrar)`));

@@ -213,6 +213,19 @@
       </div>
 
       <div class="ajuste-grupo">
+        <p class="titulo-sec">🔄 Sincronizar con el PC</p>
+        <p class="meta" id="aj-sync-pc">Anota cartas en el PC y aparecen aquí (y al revés) cuando estás en la misma WiFi. En el PC abre "Ver en PC.bat": ahí salen la dirección y el código.</p>
+        <div id="aj-sync-campos">
+          <div class="fila-input">
+            <input type="text" inputmode="url" id="aj-sync-dir" placeholder="192.168.1.5:8765" autocomplete="off">
+            <input type="text" inputmode="numeric" id="aj-sync-codigo" placeholder="código" autocomplete="off">
+          </div>
+          <div class="botones"><button id="btn-sync">🔄 Conectar y sincronizar</button></div>
+        </div>
+        <p class="meta" id="aj-sync-info"></p>
+      </div>
+
+      <div class="ajuste-grupo">
         <p class="titulo-sec">🧹 Datos</p>
         <p class="meta" id="aj-datos-info"></p>
         <div class="botones">
@@ -315,5 +328,6 @@
   <script src="energias.js"></script>
   <script src="ajustes.js"></script>
   <script src="fx.js"></script>
+  <script src="sync.js"></script>
 </body>
 </html>

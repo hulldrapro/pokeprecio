@@ -3,6 +3,7 @@
   "appName": "CardCalc",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#14161c"
+    "backgroundColor": "#14161c",
+    "allowMixedContent": true
   }
 }
