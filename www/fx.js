@@ -12,43 +12,7 @@
   aurora.appendChild(document.createElement('i'));
   document.body.prepend(aurora);
 
-  const cv = document.createElement('canvas'); cv.id = 'chispas'; cv.setAttribute('aria-hidden', 'true');
-  document.body.prepend(cv);
-  const ctx = cv.getContext('2d');
-  let W = 0, H = 0, ultimo = 0;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const ajustar = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
-  ajustar(); addEventListener('resize', ajustar, { passive: true });
-  const nueva = (enPantalla) => ({
-    x: Math.random() * W, y: enPantalla ? Math.random() * H : H + Math.random() * 40,
-    s: (1.1 + Math.random() * 3) * dpr, v: (8 + Math.random() * 22) * dpr, dr: (Math.random() - 0.5) * 20 * dpr,
-    f: Math.random() * 6.3, vida: 0, ttl: 5 + Math.random() * 7, c: Math.floor(Math.random() * 4),
-  });
-  const P = Array.from({ length: Math.min(34, Math.max(18, Math.round(innerWidth / 18))) }, () => nueva(true));
-  const activa = () => !document.hidden && !reducido() && !document.querySelector('#vista-escanear.activa'); // con la cámara abierta, la batería va para el lector
-  function cuadro(t) {
-    requestAnimationFrame(cuadro);
-    if (!activa()) { if (ultimo) { ctx.clearRect(0, 0, W, H); ultimo = 0; } return; }
-    if (t - ultimo < 32) return; // ~30 fps: suficiente para algo que flota
-    const dt = Math.min(0.06, (t - ultimo) / 1000 || 0.03); ultimo = t;
-    const claro = document.documentElement.dataset.theme === 'claro';
-    const colores = claro ? ['#e8b400', '#7f9c00', '#6a5bf0', '#1b4fd0'] : ['#ffd873', '#bfe900', '#8477fb', '#ffffff'];
-    ctx.clearRect(0, 0, W, H);
-    for (const p of P) {
-      p.vida += dt;
-      if (p.vida > p.ttl || p.y < -12) Object.assign(p, nueva(false));
-      p.y -= p.v * dt; p.x += Math.sin(p.f + p.vida * 2.2) * p.dr * dt;
-      const a = (0.35 + 0.65 * Math.abs(Math.sin(p.vida * 2.6 + p.f))) * Math.min(1, p.vida * 1.8) * Math.min(1, Math.max(0, (p.ttl - p.vida) / 1.4)) * (claro ? 0.5 : 0.9);
-      ctx.globalAlpha = a; ctx.fillStyle = colores[p.c];
-      const r = p.s; // estrella de 4 puntas
-      ctx.beginPath();
-      ctx.moveTo(p.x, p.y - r * 2.2); ctx.quadraticCurveTo(p.x, p.y, p.x + r * 2.2, p.y);
-      ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + r * 2.2); ctx.quadraticCurveTo(p.x, p.y, p.x - r * 2.2, p.y);
-      ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - r * 2.2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-  requestAnimationFrame(cuadro);
+  // las chispas animadas se quitaron (v2.8.1): un canvas a pantalla completa bajo las barras de vidrio trababa el celular
 
   /* ---------- píldora deslizante de la barra inferior ---------- */
   const barra = document.querySelector('.tabbar');

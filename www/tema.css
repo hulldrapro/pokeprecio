@@ -93,16 +93,13 @@ h2, .titulo-vista { font-family: var(--display); font-weight: 900; letter-spacin
 
 /* fondo vivo: aurora de luz detrás de todo (la crea fx.js) */
 .aurora { position: fixed; inset: -20%; z-index: -3; pointer-events: none; overflow: hidden; }
-.aurora::before, .aurora::after, .aurora i { content: ''; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: .45; will-change: transform; }
-.aurora::before { background: radial-gradient(circle, var(--azul), transparent 65%); top: -6%; left: -18%; animation: deriva1 26s ease-in-out infinite alternate; }
-.aurora::after { background: radial-gradient(circle, var(--violeta), transparent 65%); bottom: -10%; right: -20%; animation: deriva2 32s ease-in-out infinite alternate; }
-.aurora i { width: 42vmax; height: 42vmax; background: radial-gradient(circle, var(--acento), transparent 62%); opacity: .14; top: 40%; left: 30%; animation: deriva3 38s ease-in-out infinite alternate; }
+.aurora::before, .aurora::after, .aurora i { content: ''; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: .45; }
+/* aurora quieta y sin blur: animada bajo las barras de vidrio obligaba a recalcular el desenfoque en cada cuadro */
+.aurora::before { background: radial-gradient(circle, var(--azul), transparent 65%); top: -6%; left: -18%; }
+.aurora::after { background: radial-gradient(circle, var(--violeta), transparent 65%); bottom: -10%; right: -20%; }
+.aurora i { width: 42vmax; height: 42vmax; background: radial-gradient(circle, var(--acento), transparent 62%); opacity: .14; top: 40%; left: 30%; }
 :root[data-theme="claro"] .aurora::before, :root[data-theme="claro"] .aurora::after { opacity: .22; }
 :root[data-theme="claro"] .aurora i { opacity: .08; }
-@keyframes deriva1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
-@keyframes deriva2 { to { transform: translate(-16vw, -14vh) scale(1.1); } }
-@keyframes deriva3 { to { transform: translate(-20vw, 10vh) scale(.9); } }
-#chispas { position: fixed; inset: 0; z-index: -2; pointer-events: none; width: 100%; height: 100%; }
 
 /* ================= barra superior ================= */
 .barra, :root[data-theme="claro"] .barra {
@@ -291,7 +288,8 @@ th, td { border-bottom-color: var(--borde); }
 .rejilla > .item:nth-child(4), .lista-sets > :nth-child(4), .stats > :nth-child(4) { animation-delay: 120ms; }
 .rejilla > .item:nth-child(5) { animation-delay: 160ms; } .rejilla > .item:nth-child(6) { animation-delay: 200ms; }
 .rejilla > .item:nth-child(7) { animation-delay: 240ms; } .rejilla > .item:nth-child(8) { animation-delay: 280ms; }
-.rejilla > .item:nth-child(n+9) { animation-delay: 300ms; }
+.rejilla > .item:nth-child(n+9) { animation: none; } /* animar cientos de cartas a la vez trababa la colección */
+.rejilla > .item { content-visibility: auto; contain-intrinsic-size: auto 240px; } /* no pinta las que están fuera de pantalla */
 @keyframes subir-item { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 .vista.activa { animation: aparecer-vista .42s var(--ease); }
 @keyframes aparecer-vista { from { opacity: 0; transform: translateY(8px); } }

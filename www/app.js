@@ -1026,7 +1026,7 @@ $('#mini-wrap').addEventListener('click', (e) => {
   const r = $('#mini').getBoundingClientRect();
   leerToque((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
 });
-$('#col-buscar').addEventListener('input', (e) => { filtro.texto = e.target.value; pintarColeccion(); });
+let tBuscar; $('#col-buscar').addEventListener('input', (e) => { filtro.texto = e.target.value; clearTimeout(tBuscar); tBuscar = setTimeout(pintarColeccion, 150); }); // no repintar toda la colección por cada letra
 $('#col-orden').addEventListener('change', (e) => { filtro.orden = e.target.value; guardar('orden', filtro.orden); pintarColeccion(); });
 $('#col-set').addEventListener('change', (e) => { filtro.set = e.target.value; pintarColeccion(); });
 $('#modal-cerrar').addEventListener('click', cerrarModal);

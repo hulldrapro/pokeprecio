@@ -1,8 +1,12 @@
-# Historial de versiones — CardCalc (antes PokéPrecio)
+﻿# Historial de versiones — CardCalc (antes PokéPrecio)
 
 La versión se define en `package.json` → el workflow la pone en el APK (`CardCalc-vX.Y.Z.apk`) y en Android (`versionName`).
 Se ve en la app al final de **Colección**. Regla: cada APK nuevo sube la versión y se anota aquí.
 
+## v2.8.1 — 2026-12-07 · ⚡ Más fluida en el celular
+- El fondo de aurora queda quieto y sin desenfoque, y se quitan las chispas animadas. Movidos debajo de las barras de vidrio, obligaban al celular a recalcular el desenfoque en cada cuadro.
+- En la colección solo entran animadas las primeras 8 cartas, y las que están fuera de pantalla no se dibujan hasta que llegas a ellas.
+- La búsqueda en la colección espera a que termines de escribir antes de volver a pintar.
 ## v2.8.0 — 2026-11-25 · ✨ Diseño nuevo, pre-calificación PSA y tendencia
 Ideas tomadas de **PokéVision Pi** (miniproyecto 3, repo caesar-dat-com/pokevision-pi).
 
